@@ -636,6 +636,54 @@
         if (applyBtn) applyBtn.addEventListener("click", loadCategorias);
         const search = document.getElementById("categoriasSearch");
         if (search) search.addEventListener("keydown", e => { if (e.key === "Enter") loadCategorias(); });
+
+        // ── Crear categoría ────────────────────────────────────────────────
+        const modal = document.getElementById("crearCategoriaModal");
+        const form = document.getElementById("crearCategoriaForm");
+        const crearBtn = document.getElementById("crearCategoriaBtn");
+
+        if (crearBtn) {
+            crearBtn.addEventListener("click", () => {
+                form.reset();
+                modal.style.display = "flex";
+            });
+        }
+
+        // Cerrar modal
+        document.querySelectorAll("[data-close-crear-categoria-modal]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                modal.style.display = "none";
+            });
+        });
+
+        // Enviar formulario
+        if (form) {
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const nombre = document.getElementById("catNombre").value.trim();
+                const descripcion = document.getElementById("catDescripcion").value.trim();
+                const icono = document.getElementById("catIcono").value.trim() || "fa-solid fa-layer-group";
+                const color = document.getElementById("catColor").value.trim() || "#4a90e2";
+
+                if (!nombre) {
+                    showAlert("El nombre es requerido.", "error");
+                    return;
+                }
+
+                try {
+                    await fetchJson(`${API_BASE}/categories`, {
+                        method: "POST",
+                        body: JSON.stringify({ nombre, descripcion, icono, color })
+                    });
+                    showAlert("Categoría creada exitosamente.", "success");
+                    modal.style.display = "none";
+                    form.reset();
+                    loadCategorias();
+                } catch (err) {
+                    showAlert(err.message, "error");
+                }
+            });
+        }
     }
 
     // ── Page: auditoria ───────────────────────────────────────────────────────
